@@ -1024,8 +1024,17 @@ function load(key) {
     const i = queue[next++], im = new Image(); imgs[i] = im;
     const end = good => { ok[i] = good; if (++done >= first) resolve(); shown = -1; pump(); };
     im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(() => end(true), () => end(true));
-    im.onerror = () => end(false);
-    im.src = `frames/${key}/${key}/${String(i).padStart(3, '0')}.webp`;
+    /* Support both the intended layout (frames/d/000.webp) and the
+       currently uploaded nested layout (frames/d/d/000.webp). */
+    const file = `${String(i).padStart(3, '0')}.webp`;
+    const candidates = [`frames/${key}/${file}`, `frames/${key}/${key}/${file}`];
+    let candidate = 0;
+    im.onerror = () => {
+      candidate += 1;
+      if (candidate < candidates.length) im.src = candidates[candidate];
+      else end(false);
+    };
+    im.src = candidates[candidate];
   };
   for (let k = 0; k < 6; k++) pump();
   return sets[key] = { imgs, ok, ready };
