@@ -1025,7 +1025,7 @@ function load(key) {
     const end = good => { ok[i] = good; if (++done >= first) resolve(); shown = -1; pump(); };
     im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(() => end(true), () => end(true));
     im.onerror = () => end(false);
-    im.src = `frames/${key}/${String(i).padStart(3, '0')}.webp`;
+    im.src = `frames/${key}/${key}/${String(i).padStart(3, '0')}.webp`;
   };
   for (let k = 0; k < 6; k++) pump();
   return sets[key] = { imgs, ok, ready };
